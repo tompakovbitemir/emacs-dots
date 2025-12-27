@@ -6,6 +6,7 @@
 (scroll-bar-mode -1)
 
 (which-key-mode 1)
+(column-number-mode 1)
 
 ;;; Packages configuration (use-package, package lists)
 (require 'package)
@@ -38,7 +39,7 @@
   (define-key dashboard-mode-map "p" 'previous-line)
   (dashboard-setup-startup-hook)
   (setq initial-buffer-choice (lambda () (get-buffer-create dashboard-buffer-name)))
-  (setq dashboard-startup-banner '(official logo 1 2 3 4))
+  (setq dashboard-startup-banner '(logo))
   (setq dashboard-center-content t)
   (setq dashboard-vertically-center-content t)
   (setq dashboard-items '((recents   . 10)
@@ -68,7 +69,8 @@
   (global-set-key (kbd "C-s") 'swiper))
 (use-package avy
   :config
-  (global-set-key (kbd "C-'") 'avy-goto-char-timer))
+  (global-set-key (kbd "C-' c") 'avy-goto-char-timer)
+  (global-set-key (kbd "C-' l") 'avy-goto-line))
 (use-package darkroom
   :defer t)
 (use-package elfeed
@@ -89,16 +91,15 @@
 
 (defalias 'yes-or-no-p 'y-or-n-p)
 
-(setq display-line-number-type 'relative
+(setq display-line-numbers 'relative
       display-line-numbers-width-start t
-      compilation-scroll-output t)
+      compilation-scroll-output 'first-error)
 
 (add-hook 'text-mode-hook 'visual-line-mode)
 (add-hook 'org-mode-hook 'org-indent-mode)
-(add-hook 'prog-mode-hook 'display-line-numbers-mode)
 
 (defvar bitya-map (make-sparse-keymap))
-(global-set-key (kbd "C-c p") bitya-map)
+(global-set-key (kbd "C-'") bitya-map)
 
 (load-theme 'leuven)
 
