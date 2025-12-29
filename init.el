@@ -8,6 +8,21 @@
 (which-key-mode 1)
 (column-number-mode 1)
 
+;; Increase garbage collector memory threshold
+(setq gc-cons-threshold (* 1024 1024))
+
+;; 3 lines per scroll, don't increase speed
+(setq mouse-wheel-scroll-amount '(3 ((shift) . 1)))
+(setq mouse-wheel-progressive-speed nil)
+
+(blink-cursor-mode 0)
+(recentf-mode 1)
+(defalias 'yes-or-no-p 'y-or-n-p)
+
+(setq display-line-numbers 'relative
+      display-line-numbers-width-start t
+      compilation-scroll-output 'first-error)
+
 ;;; Packages configuration (use-package, package lists)
 (require 'package)
 
@@ -20,12 +35,12 @@
   (package-install 'use-package))
 
 (require 'use-package)
-(setq use-package-always-ensure t)
+;; (setq use-package-always-ensure t) ; Install the packages, useful for fresh installation
 
 ;;; Packages installation/setup
 (use-package magit
   :defer t)
-;; org-mode setup
+
 (use-package org
   :config
   (nconc org-modules
@@ -42,9 +57,7 @@
   (setq dashboard-startup-banner '(logo))
   (setq dashboard-center-content t)
   (setq dashboard-vertically-center-content t)
-  (setq dashboard-items '((recents   . 10)
-                          (bookmarks . 5)
-                          (agenda    . 5))))
+  (setq dashboard-items nil))
 
 (use-package exec-path-from-shell
   :config
@@ -53,53 +66,51 @@
 
 (use-package lsp-mode
   :hook ((cc-mode zig-mode rust-mode python-mode go-mode) . lsp-deferred))
+
 (use-package lsp-ui
   :defer t)
+
 (use-package go-mode
   :defer t)
+
 (use-package rust-mode
   :defer t)
+
+(use-package geiser
+  :defer t)
+
+(use-package geiser-racket
+  :defer t)
+
 (use-package company
   :config (global-company-mode))
+
 (use-package try
   :defer t)
+
 (use-package counsel
   :config
   (global-set-key (kbd "M-x") 'counsel-M-x)
   (global-set-key (kbd "C-s") 'swiper))
-(use-package avy
-  :config
-  (global-set-key (kbd "C-' c") 'avy-goto-char-timer)
-  (global-set-key (kbd "C-' l") 'avy-goto-line))
+
+(use-package avy)
+
 (use-package darkroom
   :defer t)
+
 (use-package elfeed
   :defer t
   :config
   (global-set-key (kbd "C-x w") 'elfeed))
 
-;; Adjust for lsp-mode
-(setq gc-cons-threshold (* 1024 1024))
-
-;; 3 lines per scroll, don't increase speed
-(setq mouse-wheel-scroll-amount '(3 ((shift) . 1)))
-(setq mouse-wheel-progressive-speed nil)
-
-(blink-cursor-mode 0)
-
-(recentf-mode 1)
-
-(defalias 'yes-or-no-p 'y-or-n-p)
-
-(setq display-line-numbers 'relative
-      display-line-numbers-width-start t
-      compilation-scroll-output 'first-error)
-
 (add-hook 'text-mode-hook 'visual-line-mode)
 (add-hook 'org-mode-hook 'org-indent-mode)
 
-(defvar bitya-map (make-sparse-keymap))
-(global-set-key (kbd "C-'") bitya-map)
+(defvar ctl-quote-map (make-sparse-keymap))
+(global-set-key (kbd "C-'") ctl-quote-map)
+
+(global-set-key (kbd "C-' c") 'avy-goto-char-timer)
+(global-set-key (kbd "C-' l") 'avy-goto-line)
 
 (load-theme 'leuven)
 
@@ -112,4 +123,5 @@
     (message "Switched to %s" (car custom-enabled-themes))))
 (global-set-key (kbd "<f9>") 'bitya/toggle-theme)
 
+;; Font gets super small for some reason if this line is somewhere above
 (set-face-attribute 'default nil :family "Hack" :height 115)
