@@ -105,12 +105,16 @@
 
 (add-hook 'text-mode-hook 'visual-line-mode)
 (add-hook 'org-mode-hook 'org-indent-mode)
+(add-hook 'prog-mode-hook 'display-line-numbers-mode)
 
 (defvar ctl-quote-map (make-sparse-keymap))
 (global-set-key (kbd "C-'") ctl-quote-map)
 
 (global-set-key (kbd "C-' c") 'avy-goto-char-timer)
 (global-set-key (kbd "C-' l") 'avy-goto-line)
+
+(global-set-key (kbd "<f8>") 'recompile)
+(global-set-key (kbd "<f9>") 'bitya/toggle-theme)
 
 (load-theme 'leuven)
 
@@ -121,7 +125,6 @@
     (mapc #'disable-theme custom-enabled-themes)
     (load-theme (if (eq current 'leuven) 'leuven-dark 'leuven) t)
     (message "Switched to %s" (car custom-enabled-themes))))
-(global-set-key (kbd "<f9>") 'bitya/toggle-theme)
 
 ;; Font gets super small for some reason if this line is somewhere above
 (set-face-attribute 'default nil :family "Hack" :height 115)
