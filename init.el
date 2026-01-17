@@ -47,8 +47,6 @@
 ;; (setq use-package-always-ensure t) ; Install the packages, useful for fresh installation
 
 ;;; Packages installation/setup
-(use-package autothemer
-  :defer t)
 (use-package magit
   :defer t)
 
