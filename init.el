@@ -55,7 +55,11 @@
   (nconc org-modules
        '(
 	 org-habit
-	 )))
+	 ))
+  (org-babel-do-load-languages
+   'org-babel-load-languages
+   '((python . t)))
+  (define-key org-mode-map (kbd "C-'") nil))
 
 (use-package yasnippet
   :init
@@ -65,7 +69,9 @@
   :init
   (projectile-mode 1)
   :bind (:map projectile-mode-map
-	 ("C-' p" . projectile-command-map)))
+	 ("C-' p" . projectile-command-map))
+  :config
+  (setq projectile-run-use-comint-mode t))
 
 (use-package dashboard
   :config
@@ -82,7 +88,7 @@
   (setq dashboard-vertically-center-content t)
   (setq dashboard-projects-backend 'projectile)
   (setq dashboard-items '((projects . 5)
-			  (recents . 5))))
+			  (recents . 15))))
 
 (use-package exec-path-from-shell
   :config
@@ -90,12 +96,20 @@
     (exec-path-from-shell-initialize)))
 
 (use-package lsp-mode
-  :hook ((cc-mode zig-mode rust-mode python-mode go-mode) . lsp-deferred)
+  :defer t
+  :bind
+  (local-unset-key (kbd "s-l"))
+  (define-key lsp-mode-map (kbd "C-' l") 'lsp-command-map)
   :config
   (setq lsp-enable-on-type-formatting nil))
 
 (use-package lsp-ui
   :defer t)
+
+(use-package elpy
+  :defer t
+  :init
+  (advice-add 'python-mode :before 'elpy-enable))
 
 (use-package go-mode
   :defer t)
@@ -106,10 +120,13 @@
 (use-package geiser
   :defer t)
 
-(use-package geiser-racket
-  :defer t)
+(use-package geiser-chez
+  :defer t
+  :config
+  (setq geiser-chez-binary "chez"))
 
-(use-package sly
+(use-package paredit
+  :hook ((lisp-data-mode lisp-mode scheme-mode) . paredit-mode)
   :defer t)
 
 (use-package company
@@ -129,8 +146,7 @@
 
 (use-package avy
   :config
-  (global-set-key (kbd "C-' c") 'avy-goto-char-timer)
-  (global-set-key (kbd "C-' l") 'avy-goto-line))
+  (global-set-key (kbd "C-' c") 'avy-goto-char-timer))
 
 (use-package treemacs
   :config
@@ -139,27 +155,39 @@
 (use-package darkroom
   :defer t)
 
-(use-package elfeed
+(use-package gruvbox-theme)
+
+(use-package ewal
   :defer t
   :config
-  (global-set-key (kbd "C-' w") 'elfeed))
+  (setq ewal-use-built-in-always-p nil
+	ewal-use-built-in-on-failure-p t
+	ewal-built-in-palette "sexy-material"))
+
+(use-package ewal-spacemacs-themes
+  :defer t)
 
 (add-hook 'text-mode-hook 'visual-line-mode)
 (add-hook 'org-mode-hook 'org-indent-mode)
 (add-hook 'prog-mode-hook 'display-line-numbers-mode)
 
-(global-set-key (kbd "<f8>") 'recompile)
-(global-set-key (kbd "<f9>") 'bitya/toggle-theme)
+(keymap-global-set "C-<f5>" 'compile)
+(keymap-global-set "<f5>" 'recompile)
+(keymap-global-set "<f8>" 'bitya/toggle-theme)
 
-(load-theme 'white)
+(keymap-global-set "C-x k" 'kill-current-buffer)
+
+(load-theme 'gruvbox-light-medium)
 
 (defun bitya/toggle-theme ()
   "Toggle between light and dark themes"
   (interactive)
   (let ((current (car custom-enabled-themes)))
     (mapc #'disable-theme custom-enabled-themes)
-    (load-theme (if (eq current 'black) 'white 'black) t)
+    (load-theme (if (eq current 'gruvbox-dark-medium) 'gruvbox-light-medium 'gruvbox-dark-medium) t)
     (message "Switched to %s" (car custom-enabled-themes))))
 
 ;; Font gets super small for some reason if this line is somewhere above
-(set-face-attribute 'default nil :family "Hack" :height 115)
+; (set-face-attribute 'default nil
+;		    :family "Hack Nerd Font Mono"
+;		    :height 120)
