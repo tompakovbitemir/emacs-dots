@@ -9,6 +9,18 @@
 (which-key-mode 1)
 (column-number-mode 1)
 
+; Source - https://stackoverflow.com/a/2680682
+; Posted by ShreevatsaR
+; Retrieved 2026-06-30, License - CC BY-SA 2.5
+
+(setq backup-directory-alist '(("." . "~/.config/emacs/backup"))
+  backup-by-copying t    ; Don't delink hardlinks
+  version-control t      ; Use version numbers on backups
+  delete-old-versions t  ; Automatically delete excess backups
+  kept-new-versions 20   ; how many of the newest versions to keep
+  kept-old-versions 5    ; and how many of the old
+  )
+
 ;; Increase garbage collector memory threshold
 (setq gc-cons-threshold (* 100 1024 1024))
 
@@ -18,6 +30,8 @@
 
 (setq next-line-add-newlines t)
 (setq-default fill-column 80)
+
+(setq visible-bell t)
 
 (blink-cursor-mode 0)
 (recentf-mode 1)
@@ -47,6 +61,8 @@
 ;; (setq use-package-always-ensure t) ; Install the packages, useful for fresh installation
 
 ;;; Packages installation/setup
+(use-package diminish)
+
 (use-package magit
   :defer t)
 
@@ -60,10 +76,6 @@
    'org-babel-load-languages
    '((python . t)))
   (define-key org-mode-map (kbd "C-'") nil))
-
-(use-package yasnippet
-  :init
-  (yas-global-mode))
 
 (use-package projectile
   :init
@@ -95,24 +107,28 @@
   (when (memq window-system '(mac ns x))
     (exec-path-from-shell-initialize)))
 
+(use-package vterm
+  :defer t)
+
 (use-package lsp-mode
   :defer t
-  :bind
+  :config
   (local-unset-key (kbd "s-l"))
   (define-key lsp-mode-map (kbd "C-' l") 'lsp-command-map)
-  :config
   (setq lsp-enable-on-type-formatting nil))
 
 (use-package lsp-ui
   :defer t)
 
-(use-package elpy
+(use-package lsp-java
+  :defer t
+  :config
+  (add-hook 'java-mode-hook 'lsp))
+
+(use-package nasm-mode
   :defer t
   :init
-  (advice-add 'python-mode :before 'elpy-enable))
-
-(use-package go-mode
-  :defer t)
+  (setq company-backends '(company-dabbrev-code)))
 
 (use-package rust-mode
   :defer t)
@@ -131,12 +147,11 @@
 
 (use-package company
   :init
-  (global-company-mode))
+  (setq company-idle-delay 3.0)
+  :hook
+  ((prog-mode) . company-mode))
 
 (use-package try
-  :defer t)
-
-(use-package evil
   :defer t)
 
 (use-package counsel
@@ -152,21 +167,6 @@
   :config
   (global-set-key (kbd "C-' t") 'treemacs))
 
-(use-package darkroom
-  :defer t)
-
-(use-package gruvbox-theme)
-
-(use-package ewal
-  :defer t
-  :config
-  (setq ewal-use-built-in-always-p nil
-	ewal-use-built-in-on-failure-p t
-	ewal-built-in-palette "sexy-material"))
-
-(use-package ewal-spacemacs-themes
-  :defer t)
-
 (add-hook 'text-mode-hook 'visual-line-mode)
 (add-hook 'org-mode-hook 'org-indent-mode)
 (add-hook 'prog-mode-hook 'display-line-numbers-mode)
@@ -176,6 +176,7 @@
 (keymap-global-set "<f8>" 'bitya/toggle-theme)
 
 (keymap-global-set "C-x k" 'kill-current-buffer)
+(keymap-global-set "C-x C-b" 'ibuffer)
 
 (load-theme 'gruvbox-light-medium)
 
@@ -184,10 +185,10 @@
   (interactive)
   (let ((current (car custom-enabled-themes)))
     (mapc #'disable-theme custom-enabled-themes)
-    (load-theme (if (eq current 'gruvbox-dark-medium) 'gruvbox-light-medium 'gruvbox-dark-medium) t)
+    (load-theme (if (eq current 'modus-operandi) 'modus-vivendi 'modus-operandi) t)
     (message "Switched to %s" (car custom-enabled-themes))))
 
 ;; Font gets super small for some reason if this line is somewhere above
-; (set-face-attribute 'default nil
-;		    :family "Hack Nerd Font Mono"
-;		    :height 120)
+(set-face-attribute 'default nil
+		    :family "Hack Nerd Font Mono"
+		    :height 120)
