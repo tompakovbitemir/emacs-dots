@@ -1,3 +1,5 @@
+;; -*- lexical-binding: nil; -*-
+
 (setq custom-file (locate-user-emacs-file "custom-variables.el"))
 (load custom-file 'noerror 'nomessage)
 (setq inhibit-startup-message t)
@@ -9,17 +11,14 @@
 (which-key-mode 1)
 (column-number-mode 1)
 
-; Source - https://stackoverflow.com/a/2680682
-; Posted by ShreevatsaR
-; Retrieved 2026-06-30, License - CC BY-SA 2.5
-
+;; https://stackoverflow.com/a/2680682
 (setq backup-directory-alist '(("." . "~/.config/emacs/backup"))
-  backup-by-copying t    ; Don't delink hardlinks
-  version-control t      ; Use version numbers on backups
-  delete-old-versions t  ; Automatically delete excess backups
-  kept-new-versions 20   ; how many of the newest versions to keep
-  kept-old-versions 5    ; and how many of the old
-  )
+      backup-by-copying t	       ; Don't delink hardlinks
+      version-control t		       ; Use version numbers on backups
+      delete-old-versions t	       ; Automatically delete excess backups
+      kept-new-versions 20	       ; how many of the newest versions to keep
+      kept-old-versions 5	       ; and how many of the old
+      )
 
 ;; Increase garbage collector memory threshold
 (setq gc-cons-threshold (* 100 1024 1024))
@@ -42,7 +41,7 @@
       compilation-scroll-output 'first-error)
 
 (defvar ctl-quote-map (make-sparse-keymap))
-(global-set-key (kbd "C-'") ctl-quote-map)
+(keymap-global-set "C-'" ctl-quote-map)
 
 (add-to-list 'custom-theme-load-path "~/.config/emacs/themes")
 
@@ -61,6 +60,23 @@
 ;; (setq use-package-always-ensure t) ; Install the packages, useful for fresh installation
 
 ;;; Packages installation/setup
+(use-package tree-sitter
+  :defer t)
+
+(use-package tree-sitter-langs
+  :defer t)
+
+(use-package ivory-themes
+  :ensure t
+  :vc (:url "https://github.com/khzaw/ivory-themes.git"
+	    :rev :newest)
+  :demand t
+  :custom
+  (ivory-themes-bold-constructs t)
+  (ivory-themes-italic-constructs nil)
+  :config
+  (load-theme 'ivory-light t))
+
 (use-package diminish)
 
 (use-package magit
@@ -110,6 +126,14 @@
 (use-package vterm
   :defer t)
 
+(use-package ligature
+  :config
+  (ligature-set-ligatures 'prog-mode
+			  '("++" "+++" "--" "---" "~~" ";;" "!!" "&&" "%%" "{|" "|}" "[|" "|]" "|>" "<|"
+			    "<>" "</" "</>" "/>" "<<" "<<<" "<=" ">=" "<*>" "***" "/**" "/*" "#[" "]#"
+			    "#(" "#{" "#[" "#!" "//" "///" "!=" "!==" ":=" "::=" ".=" "..=" ":=" "/="
+			    ".." "..." ".<" ".?" "::" ":::")))
+
 (use-package lsp-mode
   :defer t
   :config
@@ -131,6 +155,8 @@
   (setq company-backends '(company-dabbrev-code)))
 
 (use-package rust-mode
+  :config
+  (setq rustic-lsp-setup-p nil)
   :defer t)
 
 (use-package geiser
@@ -147,7 +173,9 @@
 
 (use-package company
   :init
-  (setq company-idle-delay 3.0)
+  (setq company-idle-delay nil)
+  :config
+  (keymap-set prog-mode-map "<tab>" #'company-indent-or-complete-common)
   :hook
   ((prog-mode) . company-mode))
 
@@ -156,16 +184,24 @@
 
 (use-package counsel
   :config
-  (global-set-key (kbd "M-x") 'counsel-M-x)
-  (global-set-key (kbd "C-s") 'swiper))
+  (keymap-global-set "M-x" 'counsel-M-x)
+  (keymap-global-set "C-s" 'swiper))
 
 (use-package avy
   :config
-  (global-set-key (kbd "C-' c") 'avy-goto-char-timer))
+  (keymap-global-set "C-' c" 'avy-goto-char-timer))
 
 (use-package treemacs
+  :defer t
   :config
-  (global-set-key (kbd "C-' t") 'treemacs))
+  (keymap-global-set "C-' t" 'treemacs))
+
+(use-package deft
+  :config
+  (setq deft-directory "~/docs/notes"
+	deft-extension "md"
+	deft-text-mode 'markdown-mode)
+  (keymap-global-set "<f10>" 'deft))
 
 (add-hook 'text-mode-hook 'visual-line-mode)
 (add-hook 'org-mode-hook 'org-indent-mode)
@@ -178,17 +214,15 @@
 (keymap-global-set "C-x k" 'kill-current-buffer)
 (keymap-global-set "C-x C-b" 'ibuffer)
 
-(load-theme 'gruvbox-light-medium)
-
 (defun bitya/toggle-theme ()
   "Toggle between light and dark themes"
   (interactive)
   (let ((current (car custom-enabled-themes)))
     (mapc #'disable-theme custom-enabled-themes)
-    (load-theme (if (eq current 'modus-operandi) 'modus-vivendi 'modus-operandi) t)
+    (load-theme (if (eq current 'ivory-light) 'ivory-dark 'ivory-light) t)
     (message "Switched to %s" (car custom-enabled-themes))))
 
 ;; Font gets super small for some reason if this line is somewhere above
 (set-face-attribute 'default nil
-		    :family "Hack Nerd Font Mono"
-		    :height 120)
+		    :family "Lilex Nerd Font"
+		    :height 100)
